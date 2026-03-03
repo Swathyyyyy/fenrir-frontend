@@ -1,14 +1,153 @@
-import { Link } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import Sidebar from '../components/Sidebar.jsx'
+import StatusChip from '../components/StatusChip.jsx'
+import Button from '../components/Button.jsx'
+import ThemeToggle from '../components/ThemeToggle.jsx'
+import { orgSummary, severityCounts } from '../data/findings.js'
+import { scans } from '../data/scans.js'
 
 function Dashboard() {
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
+  const [showLastScanColumn, setShowLastScanColumn] = useState(true)
+  const [toastMessage, setToastMessage] = useState('')
+
+  const filteredScans = useMemo(() => {
+    if (!query.trim()) {
+      return scans
+    }
+
+    const normalizedQuery = query.toLowerCase().trim()
+    return scans.filter((scan) =>
+      scan.name.toLowerCase().includes(normalizedQuery),
+    )
+  }, [query])
+
+  const handleNewScan = () => {
+    setToastMessage('New scan created')
+    window.setTimeout(() => setToastMessage(''), 2500)
+  }
+
+  const handleFilterClick = () => {
+    console.log('Open filter modal')
+  }
+
   return (
-    <main className="dashboard-page">
-      <section className="dashboard-card">
-        <h1>Dashboard</h1>
-        <p>You are signed in. This is the destination after login.</p>
-        <Link to="/scan/001" className="dashboard-link">
-          Open sample scan detail
-        </Link>
+    <main className="dashboard-shell">
+      <Sidebar />
+
+      <section className="dashboard-main">
+        <header className="dashboard-header">
+          <div>
+            <p className="eyebrow">Security Overview</p>
+            <h1>Dashboard</h1>
+          </div>
+          <ThemeToggle />
+        </header>
+
+        <section className="org-stats-bar">
+          {orgSummary.map((stat) => (
+            <article key={stat.label} className="org-stat-item">
+              <p>{stat.label}</p>
+              <strong>{stat.value}</strong>
+            </article>
+          ))}
+        </section>
+
+        <section className="severity-cards">
+          {severityCounts.map((item) => (
+            <article
+              key={item.level}
+              className={`severity-card severity-card-${item.level.toLowerCase()}`}
+            >
+              <p>{item.level}</p>
+              <strong>{item.count}</strong>
+              <small>{item.change} vs last scan window</small>
+            </article>
+          ))}
+        </section>
+
+        <section className="scans-table-wrap">
+          <div className="table-toolbar">
+            <input
+              type="search"
+              className="table-search"
+              placeholder="Search scan name"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+
+            <div className="toolbar-actions">
+              <Button type="button" onClick={handleFilterClick}>
+                Filter
+              </Button>
+              <Button
+                type="button"
+                onClick={() => setShowLastScanColumn((current) => !current)}
+              >
+                Columns
+              </Button>
+              <Button type="button" variant="accent" onClick={handleNewScan}>
+                New Scan
+              </Button>
+            </div>
+          </div>
+
+          <div className="table-scroll">
+            <table className="scan-table">
+              <thead>
+                <tr>
+                  <th>Scan Name</th>
+                  <th>Type</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th>Vulnerability</th>
+                  {showLastScanColumn ? <th>Last Scan</th> : null}
+                </tr>
+              </thead>
+              <tbody>
+                {filteredScans.map((scan) => (
+                  <tr
+                    key={scan.id}
+                    onClick={() => navigate(`/scan/${scan.id}`)}
+                    className="scan-row"
+                  >
+                    <td>{scan.name}</td>
+                    <td>{scan.type}</td>
+                    <td>
+                      <StatusChip status={scan.status} />
+                    </td>
+                    <td>{scan.progress}%</td>
+                    <td>
+                      <div className="vuln-stack">
+                        <span className="vuln-chip vuln-critical">
+                          {scan.vulnerabilities.critical}
+                        </span>
+                        <span className="vuln-chip vuln-high">
+                          {scan.vulnerabilities.high}
+                        </span>
+                        <span className="vuln-chip vuln-medium">
+                          {scan.vulnerabilities.medium}
+                        </span>
+                        <span className="vuln-chip vuln-low">
+                          {scan.vulnerabilities.low}
+                        </span>
+                      </div>
+                    </td>
+                    {showLastScanColumn ? <td>{scan.lastScan}</td> : null}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {toastMessage ? (
+          <div className="dashboard-toast" role="status" aria-live="polite">
+            {toastMessage}
+          </div>
+        ) : null}
       </section>
     </main>
   )
