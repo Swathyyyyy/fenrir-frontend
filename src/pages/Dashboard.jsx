@@ -12,6 +12,7 @@ function Dashboard() {
   const [query, setQuery] = useState('')
   const [showLastScanColumn, setShowLastScanColumn] = useState(true)
   const [toastMessage, setToastMessage] = useState('')
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const filteredScans = useMemo(() => {
     if (!query.trim()) {
@@ -35,11 +36,32 @@ function Dashboard() {
 
   return (
     <main className="dashboard-shell">
-      <Sidebar />
+      <Sidebar
+        className={isSidebarOpen ? 'sidebar-open' : ''}
+        onNavigate={() => setIsSidebarOpen(false)}
+      />
+      {isSidebarOpen ? (
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          className="sidebar-backdrop"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      ) : null}
 
       <section className="dashboard-main">
         <header className="dashboard-header">
-          <div>
+          <div className="dashboard-header-main">
+            <button
+              type="button"
+              className="hamburger-btn"
+              onClick={() => setIsSidebarOpen(true)}
+              aria-label="Open navigation menu"
+            >
+              <span />
+              <span />
+              <span />
+            </button>
             <p className="eyebrow">Security Overview</p>
             <h1>Dashboard</h1>
           </div>

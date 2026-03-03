@@ -2,29 +2,109 @@ import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { scans } from '../data/scans.js'
 
-const steps = ['Spidering', 'Analyzing', 'Correlating', 'Reporting']
+const steps = [
+  'Spidering',
+  'Fingerprinting',
+  'Verification',
+  'Correlation',
+  'Reporting',
+]
 
 const consoleData = {
-  all: [
-    '[10:41:01] Starting target discovery',
-    '[10:41:04] Queueing endpoint crawl: /api/v1',
-    '[10:41:12] Passive scan signatures loaded',
-    '[10:41:16] Awaiting worker availability',
+  activity: [
+    {
+      time: '10:41:01',
+      text: 'Spider initialized for',
+      highlight: 'https://api.projectx.io',
+      tone: 'url',
+    },
+    {
+      time: '10:41:07',
+      text: 'Endpoint discovered',
+      highlight: '/v1/orders/{id}',
+      tone: 'url',
+    },
+    {
+      time: '10:41:15',
+      text: 'Critical signature matched at',
+      highlight: '/v1/auth/callback',
+      tone: 'severity',
+    },
+    {
+      time: '10:41:24',
+      text: 'Queued verification workers for replay checks',
+      highlight: 'worker-group-3',
+      tone: 'neutral',
+    },
   ],
-  spidering: [
-    '[10:41:01] Spider started',
-    '[10:41:03] /login discovered',
-    '[10:41:05] /orders/:id discovered',
+  loops: [
+    {
+      time: '10:42:03',
+      text: 'Loop #01 replay complete for',
+      highlight: '/v1/orders',
+      tone: 'url',
+    },
+    {
+      time: '10:42:17',
+      text: 'Loop #02 produced High confidence finding on',
+      highlight: '/v1/session',
+      tone: 'severity',
+    },
+    {
+      time: '10:42:28',
+      text: 'Loop #03 pending retry budget',
+      highlight: '2 retries left',
+      tone: 'neutral',
+    },
   ],
-  reporting: [
-    '[10:41:22] Aggregating final findings',
-    '[10:41:27] Building scan report payload',
-  ],
+}
+
+const findingCards = [
+  {
+    id: 'f-001',
+    severity: 'Critical',
+    time: '10:41:15',
+    title: 'SQL Injection Candidate',
+    endpoint: '/v1/auth/callback',
+    description:
+      'Payload reflection and database error pattern detected during verification.',
+  },
+  {
+    id: 'f-002',
+    severity: 'High',
+    time: '10:42:17',
+    title: 'Session Fixation Risk',
+    endpoint: '/v1/session',
+    description:
+      'Session token remains valid after privilege boundary transition.',
+  },
+  {
+    id: 'f-003',
+    severity: 'Medium',
+    time: '10:43:09',
+    title: 'Missing Header',
+    endpoint: '/v1/orders',
+    description: 'Strict-Transport-Security header missing on authenticated route.',
+  },
+]
+
+const bottomStats = [
+  { label: 'Sub-agents', value: '12' },
+  { label: 'Parallel Executions', value: '18' },
+  { label: 'Operations', value: '2,304' },
+  { label: 'Severity Count', value: '3 / 8 / 16 / 7' },
+]
+
+function getSeverityBadgeClass(severity) {
+  if (severity === 'Critical') return 'sev-critical'
+  if (severity === 'High') return 'sev-high'
+  if (severity === 'Medium') return 'sev-medium'
+  return 'sev-low'
 }
 
 function ScanDetail() {
   const { scanId } = useParams()
-  const [activeTab, setActiveTab] = useState('all')
+  const [activeTab, setActiveTab] = useState('activity')
   const scan = scans.find((item) => item.id === scanId)
   const logs = useMemo(() => consoleData[activeTab] || [], [activeTab])
   const progressValue = 0
@@ -86,29 +166,39 @@ function ScanDetail() {
               <h2>Live Console</h2>
               <div className="tab-row">
                 <button
-                  className={`tab-btn${activeTab === 'all' ? ' tab-active' : ''}`}
+                  className={`tab-btn${activeTab === 'activity' ? ' tab-active' : ''}`}
                   type="button"
-                  onClick={() => setActiveTab('all')}
+                  onClick={() => setActiveTab('activity')}
                 >
-                  All
+                  Activity Log
                 </button>
                 <button
-                  className={`tab-btn${activeTab === 'spidering' ? ' tab-active' : ''}`}
+                  className={`tab-btn${activeTab === 'loops' ? ' tab-active' : ''}`}
                   type="button"
-                  onClick={() => setActiveTab('spidering')}
+                  onClick={() => setActiveTab('loops')}
                 >
-                  Spidering
-                </button>
-                <button
-                  className={`tab-btn${activeTab === 'reporting' ? ' tab-active' : ''}`}
-                  type="button"
-                  onClick={() => setActiveTab('reporting')}
-                >
-                  Reporting
+                  Verification Loops
                 </button>
               </div>
             </header>
-            <pre className="console-stream">{logs.join('\n')}</pre>
+            <div className="console-stream">
+              {logs.map((entry) => (
+                <p key={`${entry.time}-${entry.highlight}`}>
+                  <span className="log-time">[{entry.time}]</span> {entry.text}{' '}
+                  <span
+                    className={
+                      entry.tone === 'severity'
+                        ? 'log-highlight-severity'
+                        : entry.tone === 'url'
+                          ? 'log-highlight-url'
+                          : 'log-highlight-neutral'
+                    }
+                  >
+                    {entry.highlight}
+                  </span>
+                </p>
+              ))}
+            </div>
           </article>
 
           <article className="finding-log">
@@ -116,21 +206,33 @@ function ScanDetail() {
               <h2>Finding Log</h2>
             </header>
             <div className="finding-stack">
-              <div className="finding-item finding-critical">
-                <strong>SQL Injection Risk</strong>
-                <p>Detected on `/api/v1/orders` during payload fuzzing.</p>
-              </div>
-              <div className="finding-item finding-high">
-                <strong>Exposed Debug Endpoint</strong>
-                <p>Debug metadata is publicly accessible in production.</p>
-              </div>
-              <div className="finding-item finding-medium">
-                <strong>Missing Security Headers</strong>
-                <p>Content-Security-Policy header not returned on key routes.</p>
-              </div>
+              {findingCards.map((item) => (
+                <article key={item.id} className="finding-item">
+                  <div className="finding-head">
+                    <span
+                      className={`severity-badge ${getSeverityBadgeClass(item.severity)}`}
+                    >
+                      {item.severity}
+                    </span>
+                    <span className="finding-time">{item.time}</span>
+                  </div>
+                  <strong>{item.title}</strong>
+                  <p className="finding-endpoint">{item.endpoint}</p>
+                  <p>{item.description}</p>
+                </article>
+              ))}
             </div>
           </article>
         </section>
+
+        <footer className="scan-bottom-bar">
+          {bottomStats.map((item) => (
+            <div key={item.label} className="scan-bottom-stat">
+              <p>{item.label}</p>
+              <strong>{item.value}</strong>
+            </div>
+          ))}
+        </footer>
       </section>
     </main>
   )

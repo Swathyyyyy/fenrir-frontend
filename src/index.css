@@ -283,6 +283,7 @@ body {
   border-right: 1px solid var(--border);
   padding: 1.25rem;
   background: var(--surface);
+  z-index: 30;
 }
 
 .sidebar-brand {
@@ -345,6 +346,36 @@ body {
   align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
+}
+
+.dashboard-header-main {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.hamburger-btn {
+  display: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.hamburger-btn span {
+  display: block;
+  width: 14px;
+  height: 2px;
+  background: var(--text-primary);
+}
+
+.sidebar-backdrop {
+  display: none;
 }
 
 .dashboard-header h1 {
@@ -693,7 +724,7 @@ body {
 
 .scan-steps {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.65rem;
 }
 
@@ -788,11 +819,34 @@ body {
   margin: 0;
   padding: 0.9rem;
   font-size: 0.8rem;
-  color: #98f5e4;
+  color: #c2e3dd;
   min-height: 280px;
   background: #0d1318;
   border-radius: 0 0 12px 12px;
   overflow: auto;
+}
+
+.console-stream p {
+  margin: 0 0 0.45rem;
+  line-height: 1.45;
+}
+
+.log-time {
+  color: #89a4af;
+}
+
+.log-highlight-url {
+  color: #0cc8a8;
+  font-weight: 700;
+}
+
+.log-highlight-severity {
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.log-highlight-neutral {
+  color: #f3f4f6;
 }
 
 .finding-stack {
@@ -818,16 +872,51 @@ body {
   font-size: 0.83rem;
 }
 
-.finding-critical {
-  border-left: 3px solid #b42318;
+.finding-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
 }
 
-.finding-high {
-  border-left: 3px solid #b54708;
+.finding-time {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
 }
 
-.finding-medium {
-  border-left: 3px solid #9a6700;
+.finding-endpoint {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.scan-bottom-bar {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-muted);
+  padding: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.scan-bottom-stat {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0.55rem 0.7rem;
+}
+
+.scan-bottom-stat p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+}
+
+.scan-bottom-stat strong {
+  display: block;
+  margin-top: 0.22rem;
+  font-size: 0.95rem;
 }
 
 .dashboard-card {
@@ -885,11 +974,36 @@ body {
   }
 
   .dashboard-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(280px, 80vw);
+    border-right: 1px solid var(--border);
+    border-bottom: none;
+    transform: translateX(-102%);
+    transition: transform 0.2s ease;
   }
 
-  .org-stats-bar,
+  .sidebar-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: none;
+    padding: 0;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.38);
+    z-index: 20;
+  }
+
+  .hamburger-btn {
+    display: inline-flex;
+  }
+
   .severity-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -901,6 +1015,7 @@ body {
 
   .toolbar-actions {
     justify-content: flex-end;
+    flex-wrap: wrap;
   }
 
   .scan-steps,
@@ -911,12 +1026,25 @@ body {
   .scan-bottom {
     grid-template-columns: 1fr;
   }
+
+  .scan-bottom-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
-  .org-stats-bar,
-  .severity-cards {
-    grid-template-columns: 1fr;
+  .dashboard-main {
+    padding: 0.9rem;
+    gap: 0.9rem;
+  }
+
+  .table-toolbar {
+    padding: 0.75rem;
+  }
+
+  .scan-table th,
+  .scan-table td {
+    padding: 0.75rem 0.75rem;
   }
 
   .scan-top {
@@ -930,5 +1058,17 @@ body {
   .scan-steps,
   .scan-meta {
     grid-template-columns: 1fr;
+  }
+
+  .scan-bottom-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-detail-page {
+    padding: 0.75rem;
+  }
+
+  .scan-detail-shell {
+    padding: 0.75rem;
   }
 }

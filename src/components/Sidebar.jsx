@@ -7,9 +7,9 @@ const links = [
   { to: '/dashboard', label: 'Settings' },
 ]
 
-function Sidebar() {
+function Sidebar({ className = '', onNavigate }) {
   return (
-    <aside className="dashboard-sidebar">
+    <aside className={`dashboard-sidebar${className ? ` ${className}` : ''}`}>
       <div className="sidebar-brand">
         <span className="brand-mark" />
         <div>
@@ -23,6 +23,7 @@ function Sidebar() {
           <NavLink
             key={link.label}
             to={link.to}
+            onClick={onNavigate}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }
