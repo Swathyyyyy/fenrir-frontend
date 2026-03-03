@@ -237,6 +237,18 @@ body {
   text-decoration: underline;
 }
 
+.inline-link-btn {
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: #0b7a67;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .submit-btn {
   border: none;
   height: 44px;

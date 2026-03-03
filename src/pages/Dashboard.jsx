@@ -31,7 +31,17 @@ function Dashboard() {
   }
 
   const handleFilterClick = () => {
-    console.log('Open filter modal')
+    setToastMessage('Filter panel action triggered')
+    window.setTimeout(() => setToastMessage(''), 2200)
+  }
+
+  const handleColumnToggle = () => {
+    setShowLastScanColumn((current) => {
+      const next = !current
+      setToastMessage(next ? 'Last Scan column shown' : 'Last Scan column hidden')
+      return next
+    })
+    window.setTimeout(() => setToastMessage(''), 1800)
   }
 
   return (
@@ -106,7 +116,7 @@ function Dashboard() {
               </Button>
               <Button
                 type="button"
-                onClick={() => setShowLastScanColumn((current) => !current)}
+                onClick={handleColumnToggle}
               >
                 Columns
               </Button>
@@ -134,6 +144,13 @@ function Dashboard() {
                     key={scan.id}
                     onClick={() => navigate(`/scan/${scan.id}`)}
                     className="scan-row"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        navigate(`/scan/${scan.id}`)
+                      }
+                    }}
                   >
                     <td>{scan.name}</td>
                     <td>{scan.type}</td>

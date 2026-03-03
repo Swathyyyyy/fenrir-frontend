@@ -18,6 +18,7 @@ function Login() {
     password: '',
   })
   const [agreeTerms, setAgreeTerms] = useState(false)
+  const [notice, setNotice] = useState('')
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -30,6 +31,16 @@ function Login() {
       return
     }
     navigate('/dashboard')
+  }
+
+  const handleSocialClick = (provider) => {
+    setNotice(`${provider} sign-up flow is not connected yet`)
+    window.setTimeout(() => setNotice(''), 2200)
+  }
+
+  const handlePolicyClick = (label) => {
+    setNotice(`${label} page is not connected yet`)
+    window.setTimeout(() => setNotice(''), 2200)
   }
 
   return (
@@ -57,13 +68,25 @@ function Login() {
             </div>
 
             <div className="social-actions">
-              <button type="button" className="social-btn">
+              <button
+                type="button"
+                className="social-btn"
+                onClick={() => handleSocialClick('Apple')}
+              >
                 Continue with Apple
               </button>
-              <button type="button" className="social-btn">
+              <button
+                type="button"
+                className="social-btn"
+                onClick={() => handleSocialClick('Google')}
+              >
                 Continue with Google
               </button>
-              <button type="button" className="social-btn">
+              <button
+                type="button"
+                className="social-btn"
+                onClick={() => handleSocialClick('Meta')}
+              >
                 Continue with Meta
               </button>
             </div>
@@ -120,8 +143,23 @@ function Login() {
                   required
                 />
                 <span>
-                  I agree to the <a href="#">Terms</a> and{' '}
-                  <a href="#">Privacy Policy</a>.
+                  I agree to the{' '}
+                  <button
+                    type="button"
+                    className="inline-link-btn"
+                    onClick={() => handlePolicyClick('Terms')}
+                  >
+                    Terms
+                  </button>{' '}
+                  and{' '}
+                  <button
+                    type="button"
+                    className="inline-link-btn"
+                    onClick={() => handlePolicyClick('Privacy Policy')}
+                  >
+                    Privacy Policy
+                  </button>
+                  .
                 </span>
               </label>
 
@@ -133,6 +171,11 @@ function Login() {
           <ThemeToggle />
         </section>
       </section>
+      {notice ? (
+        <div className="dashboard-toast" role="status" aria-live="polite">
+          {notice}
+        </div>
+      ) : null}
     </main>
   )
 }
